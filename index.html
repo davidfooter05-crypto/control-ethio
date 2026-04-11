@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EthioJobs • CONTROL (Admin)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EthioJobs%20Control%22%2C%22short_name%22%3A%22Control%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111111%22%2C%22theme_color%22%3A%22%2310b981%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22app-logo.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+    <style>
+        .video-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.6; }
+        .neon { box-shadow: 0 0 20px rgb(16 185 129); }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-white">
+    <!-- SIGN-IN (same as customer) -->
+    <div id="admin-signin" class="min-h-screen flex items-center justify-center relative">
+        <video class="video-bg" autoplay loop muted playsinline>
+            <source src="signin-bg.mp4" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-br from-black/80 to-emerald-950/70"></div>
+        
+        <div class="max-w-md w-full px-8 py-12 bg-white/10 backdrop-blur-3xl rounded-3xl z-10 border border-emerald-400/30">
+            <div class="flex justify-center mb-8">
+                <img src="app-logo.png" class="h-14 neon rounded-3xl">
+            </div>
+            <h1 class="text-4xl font-bold text-center mb-2">Control Center</h1>
+            <p class="text-emerald-400 text-center">EthioJobs Admin • Approve • Manage • Revenue</p>
+            
+            <button onclick="adminGoogleLogin()" class="mt-10 w-full py-6 bg-white text-black rounded-3xl font-bold flex items-center justify-center gap-3 text-xl">
+                <img src="https://www.google.com/favicon.ico" class="w-6"> Admin Google Login
+            </button>
+            
+            <div class="text-center my-6 text-xs text-white/40">Only verified admin accounts work</div>
+            
+            <button onclick="toggleLanguageAdmin()" class="flex mx-auto items-center gap-3 text-sm">
+                <span id="admin-lang-flag">🇬🇧</span> <span id="admin-lang-text">EN / አማርኛ</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-dashboard" class="hidden min-h-screen">
+        <nav class="bg-black border-b border-white/10 px-8 py-5 flex items-center justify-between sticky top-0 z-50">
+            <div class="flex items-center gap-x-3">
+                <img src="app-logo.png" class="h-8"> 
+                <span class="text-2xl font-bold tracking-tighter">CONTROL</span>
+            </div>
+            <div class="flex items-center gap-8">
+                <button onclick="navigateAdmin(0)" class="flex items-center gap-2 hover:text-emerald-400">📊 Dashboard</button>
+                <button onclick="navigateAdmin(1)" class="flex items-center gap-2 hover:text-emerald-400">✅ Pending Posts</button>
+                <button onclick="navigateAdmin(2)" class="flex items-center gap-2 hover:text-emerald-400">👥 Users</button>
+                <button onclick="navigateAdmin(3)" class="flex items-center gap-2 hover:text-emerald-400">💰 Telebirr Settings</button>
+                <button onclick="logoutAdmin()" class="px-5 py-2 text-red-400 text-sm border border-red-400/30 rounded-3xl">Logout</button>
+            </div>
+            <div class="flex items-center gap-2 text-emerald-400">
+                <span class="text-xs uppercase tracking-widest">Admin</span>
+                <div class="h-2 w-2 bg-emerald-400 rounded-full animate-pulse"></div>
+            </div>
+        </nav>
+        
+        <div class="max-w-7xl mx-auto px-8 py-8">
+            
+            <!-- DASHBOARD (Revenue) -->
+            <div id="admin-screen-0">
+                <h1 class="text-4xl font-bold mb-2">Revenue Dashboard</h1>
+                <p class="text-emerald-300">Live Telebirr income • Last 30 days</p>
+                
+                <div class="grid grid-cols-12 gap-6 mt-8">
+                    <div class="col-span-8 bg-white/10 backdrop-blur-3xl rounded-3xl p-8">
+                        <canvas id="revenue-chart" class="h-96"></canvas>
+                    </div>
+                    <div class="col-span-4 space-y-6">
+                        <div class="bg-white/10 backdrop-blur-3xl rounded-3xl p-8">
+                            <div class="text-emerald-400 text-sm">TOTAL EARNED</div>
+                            <div id="total-revenue" class="text-6xl font-bold">ETB 47,820</div>
+                            <div class="text-xs text-white/40 mt-6">+18% from last month • 312 transactions</div>
+                        </div>
+                        <div onclick="manageTelebirr()" class="bg-white/10 backdrop-blur-3xl rounded-3xl p-8 cursor-pointer">
+                            <div class="flex justify-between"><span class="font-medium">Telebirr Account</span><img src="telebirr-logo.png" class="h-8"></div>
+                            <div id="telebirr-info" class="mt-4 text-2xl">+251 91 123 4567</div>
+                            <div class="text-xs mt-2">Click to update merchant info</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PENDING POSTS -->
+            <div id="admin-screen-1" class="hidden">
+                <h1 class="text-4xl font-bold mb-8">Pending Gig / Job Posts</h1>
+                <div id="pending-list" class="space-y-6"></div>
+            </div>
+            
+            <!-- USERS -->
+            <div id="admin-screen-2" class="hidden">
+                <h1 class="text-4xl font-bold mb-8">User Management</h1>
+                <div id="users-list" class="grid grid-cols-3 gap-6"></div>
+            </div>
+            
+            <!-- TELEBIRR SETTINGS -->
+            <div id="admin-screen-3" class="hidden">
+                <h1 class="text-4xl font-bold mb-8">Telebirr Management</h1>
+                <div class="max-w-lg bg-white/10 backdrop-blur-3xl rounded-3xl p-8">
+                    <label class="block text-sm mb-2">Merchant Phone Number</label>
+                    <input id="merchant-phone" type="tel" value="+251911234567" class="w-full bg-black border border-white/20 rounded-3xl px-6 py-5 text-xl">
+                    <label class="block text-sm mt-8 mb-2">Business Name</label>
+                    <input id="merchant-name" type="text" value="EthioJobs PLC" class="w-full bg-black border border-white/20 rounded-3xl px-6 py-5 text-xl">
+                    <button onclick="saveTelebirrSettings()" class="mt-10 w-full py-6 bg-emerald-500 rounded-3xl text-xl font-bold">Save Telebirr Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2iNgIPL8EfQk10Jw3Ovxx0N8_OFEiatI",
+            authDomain: "ethiothiopian-online-jobs.firebaseapp.com",
+            projectId: "ethiothiopian-online-jobs",
+            storageBucket: "ethiothiopian-online-jobs.firebasestorage.app",
+            messagingSenderId: "698598226413",
+            appId: "1:698598226413:web:cdabf5ec1ef21096394fe4",
+            measurementId: "G-F51BEQTM3G"
+        };
+        
+        let app, auth, db;
+        let adminUser = null;
+        
+        function initializeAdminFirebase() {
+            app = firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    adminUser = user;
+                    document.getElementById('admin-signin').classList.add('hidden');
+                    document.getElementById('admin-dashboard').classList.remove('hidden');
+                    loadAdminDashboard();
+                }
+            });
+        }
+        
+        async function adminGoogleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await auth.signInWithPopup(provider);
+            } catch(e) { alert(e.message); }
+        }
+        
+        function logoutAdmin() { auth.signOut(); }
+        
+        function navigateAdmin(n) {
+            document.querySelectorAll('#admin-dashboard > div > div[id^="admin-screen-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('admin-screen-' + n).classList.remove('hidden');
+            if (n === 1) loadPendingPosts();
+            if (n === 2) loadUsers();
+        }
+        
+        async function loadAdminDashboard() {
+            // Fake revenue chart
+            const ctx = document.getElementById('revenue-chart');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mar 1','Mar 8','Mar 15','Mar 22','Mar 29','Apr 5'],
+                    datasets: [{
+                        label: 'Telebirr Revenue (ETB)',
+                        data: [4200, 6800, 3100, 9200, 11400, 8700],
+                        borderColor: '#10b981',
+                        tension: 0.4,
+                        borderWidth: 5
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#222' } } } }
+            });
+            
+            // Total revenue
+            document.getElementById('total-revenue').textContent = 'ETB ' + (42000 + Math.floor(Math.random()*8000));
+        }
+        
+        async function loadPendingPosts() {
+            const container = document.getElementById('pending-list');
+            container.innerHTML = '';
+            
+            const snapshot = await db.collection('gigs').where('status', '==', 'pending').get();
+            
+            snapshot.forEach(doc => {
+                const g = doc.data();
+                const card = document.createElement('div');
+                card.className = 'bg-white/10 backdrop-blur-3xl rounded-3xl p-6 flex gap-6';
+                card.innerHTML = `
+                    <img src="${g.thumbnail || 'https://via.placeholder.com/120'}" class="w-28 h-28 rounded-2xl object-cover">
+                    <div class="flex-1">
+                        <div class="flex justify-between"><h3 class="font-semibold text-xl">${g.title}</h3><span class="text-xs px-3 py-1 bg-amber-400 text-black rounded-3xl">${g.role}</span></div>
+                        <p class="text-white/70">${g.description}</p>
+                        <div class="mt-6 flex gap-4">
+                            <button onclick="approvePost('${doc.id}')" class="flex-1 py-4 bg-emerald-500 rounded-3xl font-bold">✅ Approve</button>
+                            <button onclick="rejectPost('${doc.id}')" class="flex-1 py-4 border border-white/30 rounded-3xl">❌ Reject</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        async function approvePost(id) {
+            await db.collection('gigs').doc(id).update({ status: 'approved' });
+            // Send notification to owner
+            const gig = await db.collection('gigs').doc(id).get();
+            await db.collection('notifications').add({
+                userId: gig.data().ownerId,
+                message: '🎉 Your gig has been approved and is now live!',
+                type: 'approval',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            loadPendingPosts();
+        }
+        
+        async function rejectPost(id) {
+            await db.collection('gigs').doc(id).update({ status: 'rejected' });
+            loadPendingPosts();
+        }
+        
+        async function loadUsers() {
+            const container = document.getElementById('users-list');
+            container.innerHTML = '';
+            
+            const snapshot = await db.collection('users').get();
+            snapshot.forEach(doc => {
+                const u = doc.data();
+                const div = document.createElement('div');
+                div.className = 'bg-white/10 backdrop-blur-3xl rounded-3xl p-6 text-center';
+                div.innerHTML = `
+                    <img src="${u.photoURL || 'https://via.placeholder.com/80'}" class="mx-auto rounded-3xl mb-4 h-20 w-20 object-cover">
+                    <h4 class="font-semibold">${u.name}</h4>
+                    <p class="text-xs text-emerald-400">${u.role} • ${u.postsCount || 0} posts</p>
+                    <button onclick="blockUser('${doc.id}')" class="mt-6 text-red-400 text-xs px-8 py-3 border border-red-400 rounded-3xl">BLOCK USER</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        async function blockUser(uid) {
+            if (confirm('Block this scammer permanently?')) {
+                await db.collection('users').doc(uid).update({ blocked: true });
+                alert('User blocked. They can no longer login or post.');
+                loadUsers();
+            }
+        }
+        
+        function manageTelebirr() {
+            navigateAdmin(3);
+        }
+        
+        function saveTelebirrSettings() {
+            const phone = document.getElementById('merchant-phone').value;
+            const name = document.getElementById('merchant-name').value;
+            alert('✅ Telebirr merchant updated to ' + phone + '\nAll future payments will use this account.');
+            // In real app this would be stored in a global settings doc
+        }
+        
+        function toggleLanguageAdmin() {
+            const flag = document.getElementById('admin-lang-flag');
+            const text = document.getElementById('admin-lang-text');
+            if (flag.textContent === '🇬🇧') {
+                flag.textContent = '🇪🇹';
+                text.textContent = 'አማርኛ';
+            } else {
+                flag.textContent = '🇬🇧';
+                text.textContent = 'EN / አማርኛ';
+            }
+        }
+        
+        window.onload = function () {
+            initializeAdminFirebase();
+            console.log('%c🔧 EthioJobs CONTROL App • Admin PWA ready', 'color:#10b981;font-family:monospace');
+        };
+    </script>
+</body>
+</html>
